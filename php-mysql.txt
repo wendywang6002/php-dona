@@ -1,0 +1,78 @@
+http://localhost/phpmyadmin
+
+cd D:\xampp\htdocs\upload
+D:\xampp\php\php.exe -S localhost:8000
+打開 Chrome 或 Edge，在網址列輸入：
+http://localhost:8000/dona/dn_login.html
+
+
+**做一份「正確匯出→匯入 Aiven 的完整流程指令」
+一、匯出資料庫
+(1)
+D:\xampp\mysql\bin\mysqldump.exe -u wendyuser -p --host=127.0.0.1 --port=3306 --databases wendyuser-db --default-character-set=utf8mb4 --single-transaction --quick --routines --triggers --events --hex-blob > D:\wendyuser-db.sql
+(2)
+phpMyAdmin匯出
+
+二、在Aiven 建立wendyuser_db資料表(因原mysql太舊，Aiven要用8.4版)
+D:\mysql-8.4.7-winx64\bin\mysql.exe --host=mysql-16ee556c-wendywang6002-1e7b.h.aivencloud.com --port=25919 -u avnadmin -p --ssl-mode=VERIFY_CA --ssl-ca="D:\xampp\htdocs\upload\dona\certs\ca.pem" -e "CREATE DATABASE IF NOT EXISTS `wendyuser_db` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+
+三、匯入 Aiven
+D:\mysql-8.4.7-winx64\bin\mysql.exe --host=mysql-16ee556c-wendywang6002-1e7b.h.aivencloud.com --port=25919 -u avnadmin -p --default-character-set=utf8mb4 --ssl-mode=VERIFY_CA --ssl-ca="D:\xampp\htdocs\upload\dona\certs\ca.pem" -D wendyuser_db -e "SET SESSION sql_require_primary_key=OFF; SOURCE D:/wendyuser-db.sql"
+
+**Aiven 的 MySQL 是「雲端托管服務」，它本身的介面不提供圖形化資料庫管理畫面。只要把 phpMyAdmin （自己本地的）的設定 (config.inc.php) 加上你的 Aiven 連線資訊，就能像管理本機 MySQL 一樣管理 Aiven。
+把以下貼到D:\xampp\phpMyAdmin\config.inc.php
+// Aiven MySQL Server 設定
+$i++;
+$cfg['Servers'][$i]['host'] = 'mysql-16ee556c-wendywang6002-1e7b.h.aivencloud.com';
+$cfg['Servers'][$i]['port'] = '25919';
+$cfg['Servers'][$i]['auth_type'] = 'config';
+$cfg['Servers'][$i]['user'] = 'avnadmin';
+$cfg['Servers'][$i]['password'] = '你的密碼';
+$cfg['Servers'][$i]['ssl'] = true;
+$cfg['Servers'][$i]['ssl_ca'] = 'D:/xampp/htdocs/upload/dona/certs/ca.pem';
+$cfg['Servers'][$i]['AllowNoPassword'] = false;
+
+
+**MySQL-phpMyAdmin打不開
+1. 停止 XAMPP 所有服務-確保 Apache 與 MySQL 都已完全關閉。
+2. 刪除 aria_log 檔案
+進入資料夾：D:\xampp\mysql\data\
+刪除以下開頭的所有檔案（這是暫存日誌）：
+aria_log.00000001（數字可能不同）
+aria_log_control
+3. 嘗試重新啟動 MySQL-打開 XAMPP 控制面板 → 啟動 MySQL。
+
+
+   <pre><?php var_dump($donate_method_options); ?></pre>
+
+
+id name username password can_data_edit can_print_receipt can_export_list can_export_report can_system_set can_manager_set login_fail_count last_fail_time locked_until 
+1 王彣婷 wendy 123 ["Add","modify","query"] ["Y"] ["Y"] ["Y"] ["Y"] ["Y"]
+使用者編號 姓名 帳號 密碼 編輯權限-JSON陣列字串 列印權限-JSON陣列字串 明細匯出權限-JSON陣列字串 報表匯出權限-JSON陣列字串格式 系統設定-0或1（否/是） 管理者設定-0或1（否/是）
+
+ALTER TABLE `dn-login`
+ADD `login_fail_count` INT DEFAULT 0,
+ADD `last_fail_time` DATETIME DEFAULT NULL,
+ADD `locked_until` DATETIME DEFAULT NULL;
+
+CREATE TABLE `dn_receiveno` (
+  `code` VARCHAR(10) NOT NULL PRIMARY KEY COMMENT '代號',
+  `short_name` VARCHAR(50) NOT NULL COMMENT '簡稱',
+  `full_name` VARCHAR(100) NOT NULL COMMENT '全名',
+  `transfer_code` VARCHAR(10) DEFAULT NULL COMMENT '轉入代號',
+  `tax_id` VARCHAR(10) DEFAULT NULL COMMENT '統一編號',
+  `approve_no` VARCHAR(50) DEFAULT NULL COMMENT '核准文號',
+  `address` VARCHAR(150) DEFAULT NULL COMMENT '登記地址',
+  `memo` VARCHAR(255) COMMENT '備註',
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1 COMMENT '是否啟用 (1=啟用, 0=停用)'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='單位代號設定';
+
+
+MySQL打不開
+1. 停止 XAMPP 所有服務-確保 Apache 與 MySQL 都已完全關閉。
+2. 刪除 aria_log 檔案
+進入資料夾：D:\xampp\mysql\data\
+刪除以下開頭的所有檔案（這是暫存日誌）：
+aria_log.00000001（數字可能不同）
+aria_log_control
+3. 嘗試重新啟動 MySQL-打開 XAMPP 控制面板 → 啟動 MySQL。

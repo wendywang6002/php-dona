@@ -1,0 +1,16 @@
+# 不要把敏感資料上傳（資料庫帳密）
+config.php
+config_*.php
+
+# 不要上傳資料庫匯出檔
+*.sql
+
+# 不要上傳憑證或私密金鑰
+certs/*
+
+# Composer 或 Node（未來可能用到）
+vendor/
+node_modules/
+
+# 環境變數檔案
+.env
