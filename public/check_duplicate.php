@@ -1,6 +1,8 @@
 <?php
 header('Content-Type: application/json');
-require_once "functions.php";
+
+require_once __DIR__ . '/../src/bootstrap.php';
+
 $pdo = get_pdo_connection($config_default_name);
 
 // 表單資料

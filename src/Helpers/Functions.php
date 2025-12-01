@@ -1,12 +1,13 @@
 <?php
-require_once 'config_local.php';
 $config_default_name = 'main';// 預設資料庫
 
-//get_pdo_connection():PDO 連線
+//get_pdo_connection():PDO 連線，支援 SSL、Port、Cache
 //getOptionsForSelect():option選單內容從資料庫撈出來顯示為「code - name」
 //get_permission_checker():得$has('can_data_edit', 'Modify')等
 
-function get_pdo_connection($config_name = null, $charset = 'utf8mb4') {
+
+function get_pdo_connection($config_name = null, $charset = 'utf8mb4'): PDO
+{
     global $configs, $config_default_name;
 
     if ($config_name === null) {
@@ -25,18 +26,41 @@ function get_pdo_connection($config_name = null, $charset = 'utf8mb4') {
     }
 
     $db = $configs[$config_name];
-    $dsn = "mysql:host={$db['host']};dbname={$db['dbname']};charset=$charset";
+
+    // 1. 共同欄位（各環境都要在 config 裡提供）
+    $host    = $db['host']     ?? '127.0.0.1';
+    $port    = $db['port']     ?? 3306;
+    $dbname  = $db['dbname']   ?? '';
+    $user    = $db['user']     ?? '';
+    $pass    = $db['pass']     ?? '';
+    $charset = $db['charset']  ?? $charset;
+
+    // 2. SSL 設定（只有 Aiven 會用到，其他環境設為 false 即可）
+    $use_ssl            = $db['ssl']['use_ssl']            ?? false;
+    $ca_file            = $db['ssl']['ca_file']            ?? null;
+    $verify_server_cert = $db['ssl']['verify_server_cert'] ?? false;
+
+    $dsn = "mysql:host={$host};port={$port};dbname={$dbname};charset={$charset}";
+
+    $options = [
+        PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    ];
+
+    if ($use_ssl && $ca_file) {
+        $options[PDO::MYSQL_ATTR_SSL_CA] = $ca_file;
+        $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = (bool)$verify_server_cert;
+    }
+
     try {
-        $pdo = new PDO($dsn, $db['user'], $db['pass'], [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
-        ]);
+        $pdo = new PDO($dsn, $user, $pass, $options);
         $pdo_cache[$cache_key] = $pdo;
         return $pdo;
     } catch (PDOException $e) {
         die("資料庫連線失敗：" . $e->getMessage());
     }
 }
+
 
 //option選單內容從資料庫撈出來顯示為「code - name」
 function getOptionsForSelect(

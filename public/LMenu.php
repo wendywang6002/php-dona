@@ -4,7 +4,8 @@ if (!isset($_SESSION['logged_in']) || !$_SESSION['logged_in']) {
   header("Location: dn_login.html");
   exit;
 }
-require_once "functions.php";
+require_once __DIR__ . '/../src/bootstrap.php';
+
 $username = $_SESSION['username'];
 $perm = $_SESSION['permissions'];
 //以下補健檢邏輯，以避免權限異常造成 PHP error
@@ -161,7 +162,7 @@ $has = get_permission_checker();
     <div class="menu-section">
       <div class="menu-title" onclick="toggleSubmenu(this)">系統設定</div>
       <ul class="submenu">
-        <li class="single-item"><div class="submenu-label" onclick="showContent('sysReceiveno')">設定A</div></li>
+        <li class="single-item"><div class="submenu-label" onclick="showContent('sysReceiveno')">單位設定</div></li>
         <li class="single-item"><div class="submenu-label" onclick="showContent('sysAreano')">設定B</div></li>
       </ul>
     </div>
@@ -171,8 +172,8 @@ $has = get_permission_checker();
     <div class="menu-section">
       <div class="menu-title" onclick="toggleSubmenu(this)">管理者設定</div>
       <ul class="submenu">
-        <li class="single-item"><div class="submenu-label" onclick="showContent('userAdmin')">使用者管理</div></li>
-        <li class="single-item"><div class="submenu-label" onclick="showContent('donationKeyIn')">管理B</div></li>
+        <li class="single-item"><div class="submenu-label" onclick="showContent('mgrUserAdmin')">使用者管理</div></li>
+        <li class="single-item"><div class="submenu-label" onclick="showContent('mgrSetB')">管理B</div></li>
       </ul>
     </div>
   <?php endif; ?>
@@ -200,15 +201,17 @@ function toggleSubmenu(elem) {
 
 function showContent(id) {
   const map = {
-    donationFileIn: "donation_import.php",
+    donationFileIn: "donation_import_X.php", //未完成
     donationKeyIn: "donation_manual.php?status=add",
     donationSearch: "donation_query.php",
-    sysDownload: "system_export.php",
+    sysDownload: "system_export_X.php", //未完成
     sysReceiveno: "sysReceiveno_panel.php",
-    sysAreano: "sysAreano_panel_N.php",
-    userAdmin: "user_admin_panel.php"
+    sysAreano: "sysAreano_panel_X.php",//未完成
+    mgrUserAdmin: "mgrUser_admin_panel.php",
+    mgrSetB: "mgrSetB_panel_X.php" //未完成
   };
   const frame = document.getElementById("mainFrame");
+
   if (map[id] && frame) {
     frame.src = map[id];
   } else {

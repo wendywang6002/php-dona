@@ -4,8 +4,8 @@ if (!isset($_SESSION['logged_in']) || !$_SESSION['logged_in']) {
   header("Location: dn_login.html");
   exit;
 }
-require_once "functions.php";
-require_once "filters.php";
+require_once __DIR__ . '/../src/bootstrap.php';
+
 date_default_timezone_set('Asia/Taipei');
 
 $pdo = get_pdo_connection($config_default_name);

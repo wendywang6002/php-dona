@@ -1,9 +1,9 @@
 http://localhost/phpmyadmin
 
-cd D:\xampp\htdocs\upload
+cd D:\xampp\htdocs\upload\php-dona\public
 D:\xampp\php\php.exe -S localhost:8000
 打開 Chrome 或 Edge，在網址列輸入：
-http://localhost:8000/dona/dn_login.html
+http://localhost:8000/dn_login.html
 
 
 **做一份「正確匯出→匯入 Aiven 的完整流程指令」

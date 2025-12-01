@@ -6,7 +6,8 @@ if (!isset($_SESSION['logged_in']) || !$_SESSION['logged_in']) {
   exit;
 }
 
-require_once "functions.php";
+require_once __DIR__ . '/../src/bootstrap.php';
+
 $pdo = get_pdo_connection($config_default_name); // PDO 連線
 $table_users = 'dn_receiveno';
 
@@ -238,7 +239,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['edit_id'])) {
 </tbody>
 </table>
 </div>
-<script src="common_ui.js"></script>
+<script src="./js/common_ui.js"></script>
 </body>
 </html>
 

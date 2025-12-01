@@ -5,7 +5,7 @@ if (!isset($_SESSION['logged_in']) || !$_SESSION['logged_in']) {
   exit;
 }
 // 載入資料庫設定與共用函式
-require_once "functions.php";// 載入共用函式
+require_once __DIR__ . '/../src/bootstrap.php';
 $pdo = get_pdo_connection($config_default_name); // PDO 連線
 $table_users = 'dn_login';
 
@@ -265,7 +265,7 @@ $can_manager_set = !empty($edit_user['can_manager_set']);
 </table>
 
 <!--篩掉停用、自動淡出、欄位重複資料檢查 -->
-<script src="common_ui.js"></script>
+<script src="./js/common_ui.js"></script>
 </div>
 </body>
 </html>
